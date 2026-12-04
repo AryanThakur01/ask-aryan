@@ -1,23 +1,19 @@
 -- ─────────────────────────────────────────────────────────────────────────────
--- Database objects that the Prisma schema language cannot express.
+-- Objects the Prisma schema language cannot express.
 --
 -- Prisma models describe tables, columns and indexes. They cannot describe a
--- SQL function, row-level security or a role grant, so those live here and are
--- applied with Prisma's own `db execute`:
+-- SQL function, row-level security or a role grant, so this migration carries
+-- them as plain SQL. Prisma applies and tracks it like any other migration, so
+-- `yarn db:migrate` sets up a database completely and a reset cannot silently
+-- lose the search function.
 --
---     yarn db:objects
+-- To change match_chunks() later, add a NEW migration with another
+-- CREATE OR REPLACE FUNCTION. Never edit this file once it has been applied:
+-- Prisma checksums applied migrations.
 --
--- DO NOT DELETE THIS FILE. Nothing else defines match_chunks(), and without it
--- retrieval cannot run: the API's only query is a call to this function.
---
--- Every statement below is safe to re-run: CREATE OR REPLACE for the function,
--- an idempotent RLS enable, and the REVOKEs inside a role guard. So running
--- `yarn db:objects` as often as you like just re-asserts what is in this file,
--- which is why it can be applied separately from the schema migrations.
---
--- Prerequisite: the `vector` extension. Already enabled on Supabase; elsewhere
--- it is `CREATE EXTENSION IF NOT EXISTS vector;` once per database. It is
--- deliberately not managed by the Prisma schema — see prisma/schema/schema.prisma.
+-- Prerequisite: the `vector` extension, which is enabled on Supabase already
+-- and is deliberately not managed by the Prisma schema (see
+-- prisma/schema/schema.prisma for why).
 -- ─────────────────────────────────────────────────────────────────────────────
 
 -- match_chunks: cosine similarity lookup.
