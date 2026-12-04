@@ -26,7 +26,7 @@ The app lives in the [`app/`](app) directory — run all commands from there. Yo
 cd app
 yarn install
 cp .env.example .env    # fill in DATABASE_URL and GEMINI_API_KEY
-yarn migrate            # apply migrations; on a fresh checkout create the first one, see docs/setup.md#7-run-the-migration
+yarn db:migrate            # apply the committed migrations, see docs/setup.md#7-run-the-migration
 yarn ingest             # embed knowledge/ into Postgres
 yarn start:dev
 ```

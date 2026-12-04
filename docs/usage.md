@@ -98,22 +98,16 @@ Run every command from `app/`.
 
 | Command | What it does | Needs |
 | --- | --- | --- |
-| `yarn start` | Start the server | database + key |
 | `yarn start:dev` | Start in watch mode | database + key |
-| `yarn start:debug` | Start in watch and debug mode | database + key |
-| `yarn start:prod` | Run the compiled build (`dist/main`) | database + key |
 | `yarn build` | Compile to `dist/` | nothing |
 | `yarn lint` | Lint and auto-fix with ESLint | nothing |
-| `yarn format` | Format `src` and `test` with Prettier | nothing |
 | `yarn test` | Run the Jest unit tests | nothing |
-| `yarn test:watch` | Jest in watch mode | nothing |
-| `yarn test:cov` | Jest with coverage | nothing |
 | `yarn ingest` | Chunk, embed and store `knowledge/` | database + key |
 | `yarn calibrate` | Measure `RETRIEVAL_MIN_SIMILARITY` against the question sets | `GEMINI_API_KEY` only |
-| `yarn prisma:generate` | Regenerate the Prisma Client. Also runs on `yarn install` through `postinstall` | nothing |
-| `yarn migrate` | Apply pending migrations (`prisma migrate deploy`) | a direct database connection |
-| `yarn migrate:dev` | Create and apply a migration from schema changes | a direct database connection |
-| `yarn migrate:status` | List applied and pending migrations | a direct database connection |
+| `yarn db:migrate` | Apply pending migrations (`prisma migrate deploy`) | a direct database connection |
+| `yarn db:migrate:dev --name <name>` | Create a migration from schema changes and apply it. Development only; omit `--name` and Prisma prompts for one | a direct database connection |
+| `yarn db:objects` | Apply `prisma/sql/objects.sql`: `match_chunks()`, row-level security and the REVOKEs. Safe to re-run | a database connection |
+| `npx prisma migrate status` | List applied and pending migrations | a direct database connection |
 
 "Database + key" means `DATABASE_URL` and `GEMINI_API_KEY` in `app/.env`. "A direct database connection" means `DIRECT_URL`, or `DATABASE_URL` if it is not the transaction pooler; see [Setup](setup.md#environment-variables).
 
@@ -128,6 +122,17 @@ Flags go after the script name, for example `yarn ingest --only=resume --only=fa
 | `--allow-todo` | Index files that still contain `TODO(aryan)` markers | database + key |
 
 An `--only` that matches no file stops the run and lists the sources that are available. An unknown flag stops it too, naming the flag.
+
+### Changing the schema or the SQL function
+
+A schema change and a change to the search function are different changes, so each gets its own reviewable migration. Both generators write the file and stop; applying is always a separate `yarn db:migrate`.
+
+| Change | Steps |
+| --- | --- |
+| Schema (tables, columns, indexes) | Edit `prisma/schema/`, run `yarn db:migrate:dev --name <name>`, review the file, run `yarn db:migrate` |
+| `match_chunks()`, row-level security or the REVOKEs | Edit `prisma/sql/objects.sql`, run `yarn db:objects` |
+
+`yarn db:migrate:dev` is `prisma migrate dev`: it diffs the schema, writes the migration, applies it and regenerates the client. Everything in `prisma/sql/objects.sql` is written to be re-runnable (`CREATE OR REPLACE`, an idempotent RLS enable, guarded REVOKEs), so running `yarn db:objects` as often as you like is safe: each run re-asserts the current definitions. Never edit a migration that has already been applied, because Prisma checksums them and `prisma migrate status` would report a mismatch.
 
 ---
 
