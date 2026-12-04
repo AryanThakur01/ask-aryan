@@ -32,8 +32,17 @@ export class GeminiService {
     return this.client.embedOne(question, EmbeddingTask.Query);
   }
 
-  /** The configured answer model, for the chat module to call. */
-  get chatModel(): string {
-    return this.configService.geminiChatModel;
+  /**
+   * Generates an answer from a system instruction and the visitor's question.
+   *
+   * The configured chat model is supplied here so no caller has to know which
+   * of the two models does which job.
+   */
+  generateAnswer(systemInstruction: string, question: string): Promise<string> {
+    return this.client.generateAnswer({
+      model: this.configService.geminiChatModel,
+      systemInstruction,
+      question,
+    });
   }
 }
