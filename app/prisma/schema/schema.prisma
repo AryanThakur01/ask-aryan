@@ -2,13 +2,20 @@
 
 generator client {
   provider = "prisma-client-js"
-  // pgvector's column type has no Prisma equivalent, so the extension has to be
-  // declared rather than assumed. Without this the first migration fails on an
-  // unknown `vector` type.
-  previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
-  provider   = "postgresql"
-  extensions = [vector]
+  provider = "postgresql"
 }
+
+// NOTE: pgvector is deliberately NOT declared as a managed extension here.
+//
+// Declaring it needs the `postgresqlExtensions` preview feature, which makes
+// Prisma compare the database's extension list against the schema. Supabase
+// ships its own (pg_stat_statements, pgcrypto, supabase_vault, uuid-ossp, vector)
+// and reinstalls them after a reset, so Prisma reports permanent drift and asks
+// for a reset that can never fix it.
+//
+// So `vector` is a prerequisite instead: enable it once per database, in the
+// Supabase dashboard under Database → Extensions, or with
+// `CREATE EXTENSION IF NOT EXISTS vector;`. It is already enabled on Supabase.
