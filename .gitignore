@@ -10,3 +10,7 @@ dist/
 .env
 .env.local
 *.pem
+
+# The knowledge base is personal and stays out of git. Its source of truth is
+# the `documents` table; `yarn knowledge:export` writes it back to knowledge/.
+knowledge/
