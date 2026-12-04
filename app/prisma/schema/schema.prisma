@@ -1,0 +1,14 @@
+// Config only here; the models are the files beside it.
+
+generator client {
+  provider = "prisma-client-js"
+  // pgvector's column type has no Prisma equivalent, so the extension has to be
+  // declared rather than assumed. Without this the first migration fails on an
+  // unknown `vector` type.
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [vector]
+}

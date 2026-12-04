@@ -1,0 +1,25 @@
+/// One chunk of one knowledge file, with its embedding.
+///
+/// `source` is the file's basename without the extension ("resume",
+/// "projects"), which is what the UI shows as a source chip. Re-ingesting a
+/// file deletes its rows and inserts fresh ones, so `id` is not stable across
+/// ingests and nothing should reference it.
+model Chunk {
+  id        BigInt   @id @default(autoincrement())
+  source    String
+  content   String
+  /// gemini-embedding-001 at outputDimensionality 768, L2-normalised by the
+  /// ingest path (001 does NOT normalise non-3072 dimensions itself).
+  ///
+  /// Unsupported, because Prisma has no native vector type: it manages the
+  /// column, and the similarity search goes through the `match_chunks` SQL
+  /// function via $queryRaw. There is deliberately no vector index — at a few
+  /// hundred rows an exact scan is both faster than worth indexing and exact,
+  /// while HNSW/IVFFlat are approximate and would only cost recall.
+  embedding Unsupported("vector(768)")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  /// Ingest deletes by source before re-inserting, so that lookup must be fast.
+  @@index([source])
+  @@map("chunks")
+}
