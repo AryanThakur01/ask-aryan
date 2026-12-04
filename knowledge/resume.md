@@ -9,7 +9,8 @@ queue-driven systems, React and React Native frontends, and the AWS
 infrastructure underneath, defined in Terraform and shipped through CI/CD.
 
 Based in Dehradun, India (IST, UTC+5:30). Remote-first — has worked remotely
-with teams in Hong Kong and Delhi.
+with teams in Hong Kong and Delhi. Available for new work now; see
+`availability.md`.
 
 ## Contact
 
@@ -22,7 +23,7 @@ with teams in Hong Kong and Delhi.
 ## Experience
 
 ### Software Engineer — Blinker Technology
-Hong Kong (remote) · June 2024 — Present · current role
+Hong Kong (remote) · June 2024 — December 2026 · most recent role
 
 Full-stack and platform engineer on a consumer venue-discovery and ticketing
 platform (React Native apps, merchant dashboard, public website, ticketing web

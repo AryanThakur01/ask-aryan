@@ -2,7 +2,7 @@
 
 ## Venue discovery and ticketing platform
 
-Aryan Thakur built and works on this system at Blinker Technology, his current role. It is a consumer platform for discovering venues and events and buying tickets. It has several surfaces over one backend: a React Native mobile app on iOS and Android, a merchant-facing dashboard, a public marketing website, and a ticketing web app.
+Aryan Thakur built this system at Blinker Technology, where he worked as a Software Engineer from June 2024 to December 2026. It is a consumer platform for discovering venues and events and buying tickets. It has several surfaces over one backend: a React Native mobile app on iOS and Android, a merchant-facing dashboard, a public marketing website, and a ticketing web app.
 
 ### Venue and ticketing platform: backend and integrations
 
@@ -26,7 +26,7 @@ Aryan Thakur built and works on this system at Blinker Technology, his current r
 
 ## AI-assisted resume and careers product
 
-Aryan Thakur built this at Blinker Technology, his current role. It is a subscription web product that helps people build and improve resumes, with a university-facing side.
+Aryan Thakur built this at Blinker Technology, where he worked as a Software Engineer from June 2024 to December 2026. It is a subscription web product that helps people build and improve resumes, with a university-facing side.
 
 ### Resume product: stack and AI features
 
@@ -46,7 +46,7 @@ At Blinker Technology, Aryan ran recurring security review work on this resume p
 
 ## University careers event platform
 
-Aryan Thakur built this at Blinker Technology, his current role. It is a multi-tenant platform where universities run programmes of events with credit rules, and students register from their phones.
+Aryan Thakur built this at Blinker Technology, where he worked as a Software Engineer from June 2024 to December 2026. It is a multi-tenant platform where universities run programmes of events with credit rules, and students register from their phones.
 
 ### Careers event platform: tenancy, registration and operations
 
@@ -63,7 +63,7 @@ Aryan Thakur built this at Blinker Technology, his current role. It is a multi-t
 
 ## Internal MCP server for AI agents
 
-Aryan Thakur built this at Blinker Technology, his current role. It is a Model Context Protocol server that gives AI coding agents (Claude Code, Cursor, Claude Desktop) live read-only access to the team's own systems, so an answer about a ticket or a pull request is current rather than guessed.
+Aryan Thakur built this at Blinker Technology, where he worked as a Software Engineer from June 2024 to December 2026. It is a Model Context Protocol server that gives AI coding agents (Claude Code, Cursor, Claude Desktop) live read-only access to the team's own systems, so an answer about a ticket or a pull request is current rather than guessed.
 
 ### MCP server: tools and transport
 

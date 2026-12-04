@@ -2,7 +2,7 @@
 
 ## Overview
 
-Aryan Thakur is a backend-focused full stack engineer with about three years of professional experience. He is based in Dehradun, India (IST, UTC+5:30) and works remote-first. Since June 2024 he has been a Software Engineer at Blinker Technology (Hong Kong, remote).
+Aryan Thakur is a backend-focused full stack engineer with about three years of professional experience. He is based in Dehradun, India (IST, UTC+5:30) and works remote-first. Most recently he was a Software Engineer at Blinker Technology (Hong Kong, remote) from June 2024 to December 2026. He is available for new work now.
 
 Contact: aryan197297@gmail.com, github.com/AryanThakur01, www.aryanthakur.dev.
 
