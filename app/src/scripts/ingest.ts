@@ -140,7 +140,7 @@ async function main(): Promise<void> {
         embedding: embeddings[index],
       }));
 
-      await store.replaceSource(file.source, records);
+      await store.replaceSource(file.source, records, file.markdown);
       process.stdout.write(` → stored\n`);
     }
 

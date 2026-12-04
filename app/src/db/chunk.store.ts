@@ -45,7 +45,8 @@ export class ChunkStore {
   constructor(private readonly prisma: PrismaClient) {}
 
   /**
-   * Replaces every chunk belonging to `source` with `chunks`, atomically.
+   * Replaces every chunk belonging to `source` with `chunks`, and stores the
+   * original `markdown` beside them, atomically.
    *
    * Replace rather than upsert because chunk boundaries move when a file is
    * edited: upserting by id would leave orphaned chunks of deleted text in the
@@ -55,8 +56,21 @@ export class ChunkStore {
    * leaves the previous version of the file served rather than a half-indexed
    * file.
    */
-  async replaceSource(source: string, chunks: ChunkRecord[]): Promise<void> {
+  async replaceSource(
+    source: string,
+    chunks: ChunkRecord[],
+    markdown: string,
+  ): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
+      // The original file, so `yarn knowledge:export` can restore it exactly.
+      // Same transaction as the chunks, so the stored file and the index never
+      // describe different versions.
+      await tx.document.upsert({
+        where: { source },
+        create: { source, content: markdown },
+        update: { content: markdown },
+      });
+
       await tx.chunk.deleteMany({ where: { source } });
 
       if (chunks.length === 0) return;
@@ -103,6 +117,14 @@ export class ChunkStore {
       content: row.content,
       similarity: Number(row.similarity),
     }));
+  }
+
+  /** Every stored knowledge file, sorted by source. */
+  async documents(): Promise<{ source: string; content: string }[]> {
+    return this.prisma.document.findMany({
+      select: { source: true, content: true },
+      orderBy: { source: 'asc' },
+    });
   }
 
   /** Chunk count per source. Used by the ingest CLI to report what it indexed. */
