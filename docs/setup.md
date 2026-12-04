@@ -149,6 +149,7 @@ By default ingest **refuses** any file containing a `TODO(aryan)` marker, becaus
 | `yarn db:migrate:dev --name <name>` | Create a migration from schema changes and apply it. Development only |
 | `npx prisma migrate status` | List applied and pending migrations (`prisma migrate status`) |
 | `yarn ingest` | Chunk, embed and store `knowledge/` |
+| `yarn knowledge:export` | Restore `knowledge/` from the database (`--force` to overwrite, `--out=<dir>` for elsewhere) |
 | `yarn calibrate` | Measure `RETRIEVAL_MIN_SIMILARITY` against the question sets |
 
 ---

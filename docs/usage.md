@@ -103,6 +103,7 @@ Run every command from `app/`.
 | `yarn lint` | Lint and auto-fix with ESLint | nothing |
 | `yarn test` | Run the Jest unit tests | nothing |
 | `yarn ingest` | Chunk, embed and store `knowledge/` | database + key |
+| `yarn knowledge:export` | Write the knowledge files stored in the database back to `knowledge/`. Never overwrites a file that differs unless given `--force`; `--out=<dir>` restores elsewhere | database |
 | `yarn calibrate` | Measure `RETRIEVAL_MIN_SIMILARITY` against the question sets | `GEMINI_API_KEY` only |
 | `yarn db:migrate` | Apply pending migrations (`prisma migrate deploy`) | a direct database connection |
 | `yarn db:migrate:dev --name <name>` | Create a migration from schema changes and apply it. Development only; omit `--name` and Prisma prompts for one | a direct database connection |
