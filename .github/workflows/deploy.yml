@@ -63,6 +63,19 @@ jobs:
         # `npx prisma` reaches the CLI even though it is a devDependency.
         run: npx --yes prisma@7.10.1 generate
 
+      - name: Drop CLI-only packages
+        # Yarn keeps prisma and typescript (peer deps of @prisma/client) even
+        # with --production. The Prisma CLI and its tooling are ~180 MB that
+        # only `generate`/`migrate` use, and they push the zip past Lambda's
+        # 50 MB direct-upload limit (RequestEntityTooLargeException).
+        # Must run after the generate step above, which needs the CLI.
+        run: |
+          rm -rf node_modules/prisma \
+            node_modules/@prisma/{config,dev,engines,engines-version,fetch-engine,get-platform,query-plan-executor,streams-local,studio-core} \
+            node_modules/@electric-sql \
+            node_modules/effect \
+            node_modules/typescript
+
       - name: Configure AWS credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v6
         with:
