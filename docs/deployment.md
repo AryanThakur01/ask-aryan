@@ -79,7 +79,7 @@ cd app
 yarn ingest
 ```
 
-This writes straight to the Supabase database, so the live Lambda serves the new content on its next query. Use the session pooler string in your local `.env`. The deployed API has no upload endpoint, so this local command is the only way text enters the index. It needs no migration unless the schema changed.
+This writes straight to the Supabase database, so the live Lambda serves the new content on its next query. Use the session pooler string in your local `.env`. The day-to-day workflow is in the [Usage guide](usage.md#the-three-loops). The deployed API has no upload endpoint, so this local command is the only way text enters the index. It needs no migration unless the schema changed.
 
 ---
 

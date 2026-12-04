@@ -40,6 +40,7 @@ The API is then available at `http://localhost:3001/api/v1/health`.
 | Doc | What's in it |
 | --- | --- |
 | [Setup](docs/setup.md) | Prerequisites, Supabase and Gemini, environment variables, ingest |
+| [Usage](docs/usage.md) | Day-to-day operation: changing facts, reading a dry run, command reference, debugging a wrong answer |
 | [API Reference](docs/api.md) | The health endpoint, and the planned chat endpoint |
 | [Architecture](docs/architecture.md) | How retrieval works, design decisions |
 | [Deployment](docs/deployment.md) | CI/CD pipeline and how prod is shipped |

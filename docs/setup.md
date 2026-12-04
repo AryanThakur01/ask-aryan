@@ -134,7 +134,7 @@ The app validates these at startup with Zod ([`config.schema.ts`](../app/src/com
 
 Flags go after the script name: `yarn ingest --only=resume --only=faq`.
 
-By default ingest **refuses** any file containing a `TODO(aryan)` marker, because a placeholder in the index becomes a confident wrong answer. A dry run only prints a note about those files, since it writes nothing. The rules for writing knowledge files are in [`knowledge/README.md`](../knowledge/README.md). Re-run ingest after editing a file: it replaces all of that file's chunks, so edits and deletions both take effect.
+By default ingest **refuses** any file containing a `TODO(aryan)` marker, because a placeholder in the index becomes a confident wrong answer. A dry run only prints a note about those files, since it writes nothing. The rules for writing knowledge files are in [`knowledge/README.md`](../knowledge/README.md). Re-run ingest after editing a file (see the [Usage guide](usage.md)): it replaces all of that file's chunks, so edits and deletions both take effect.
 
 ---
 
