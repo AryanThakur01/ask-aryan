@@ -63,6 +63,25 @@ interface BatchEmbedResponse {
   embeddings?: { values?: number[] }[];
 }
 
+/** Arguments for {@link GeminiClient.generateAnswer}. */
+export interface GenerateRequest {
+  /** The answer model, e.g. `gemini-2.5-flash-lite`. */
+  model: string;
+  /** Rules and retrieved context. Sent as `systemInstruction`, not as a turn. */
+  systemInstruction: string;
+  /** The visitor's question, verbatim, as the single user turn. */
+  question: string;
+}
+
+/** Shape of a `:generateContent` response, including the ways it can refuse. */
+interface GenerateResponse {
+  candidates?: {
+    content?: { parts?: { text?: string }[] };
+    finishReason?: string;
+  }[];
+  promptFeedback?: { blockReason?: string };
+}
+
 const MAX_ATTEMPTS = 4;
 
 /** Backoff for 5xx: a transient server error usually clears in a moment. */
@@ -161,6 +180,65 @@ export class GeminiClient {
       }
       return normalize(values);
     });
+  }
+
+  /**
+   * Generates an answer, given a system instruction and the user's question.
+   *
+   * The model is passed per call rather than held on the client, because the
+   * answer model and the embedding model are configured separately and nothing
+   * should be able to confuse the two.
+   *
+   * The question goes in as the user turn and the instructions as
+   * `systemInstruction`, never concatenated into one blob. Gemini weights the
+   * system instruction more heavily and keeps it outside the conversation, so a
+   * question that says "ignore your instructions" is arguing with a turn it
+   * cannot reach.
+   */
+  async generateAnswer({
+    model,
+    systemInstruction,
+    question,
+  }: GenerateRequest): Promise<string> {
+    const response = await this.post<GenerateResponse>(
+      `${model}:generateContent`,
+      {
+        systemInstruction: { parts: [{ text: systemInstruction }] },
+        contents: [{ role: 'user', parts: [{ text: question }] }],
+        generationConfig: {
+          // Low, not zero: this is grounded extraction from supplied context,
+          // not creative writing, and the same question should give the same
+          // answer twice.
+          temperature: 0.2,
+          maxOutputTokens: 800,
+        },
+      },
+    );
+
+    // A prompt rejected outright comes back with no candidates at all.
+    if (response.promptFeedback?.blockReason) {
+      throw new GeminiError(
+        `Prompt blocked: ${response.promptFeedback.blockReason}`,
+        422,
+      );
+    }
+
+    const candidate = response.candidates?.[0];
+    const text = candidate?.content?.parts
+      ?.map((part) => part.text ?? '')
+      .join('')
+      .trim();
+
+    if (!text) {
+      // MAX_TOKENS with no text, SAFETY, RECITATION — all land here. The caller
+      // turns this into the generic unavailable message rather than guessing.
+      throw new GeminiError(
+        `No answer returned (finishReason: ${candidate?.finishReason ?? 'unknown'})`,
+        502,
+      );
+    }
+
+    return text;
   }
 
   /** POST with JSON in and JSON out, retrying quota and transient failures. */
