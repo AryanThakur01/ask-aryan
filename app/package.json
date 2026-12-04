@@ -11,6 +11,7 @@
     "test": "jest",
     "build": "nest build",
     "ingest": "tsx src/scripts/ingest.ts",
+    "knowledge:export": "tsx src/scripts/export.ts",
     "calibrate": "tsx src/scripts/calibrate.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
