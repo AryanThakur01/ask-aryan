@@ -1,12 +1,23 @@
 -- ─────────────────────────────────────────────────────────────────────────────
--- match_chunks + lockdown — SQL with no Prisma schema equivalent.
+-- Database objects that the Prisma schema language cannot express.
 --
--- Prisma authors the migrations in this repo; nothing is committed ahead of it.
--- But a pgvector similarity function and row-level security cannot be expressed
--- in the schema language, so this fragment is kept here and appended to the
--- migration Prisma generates. See prisma/manual/README.md for the two steps.
+-- Prisma models describe tables, columns and indexes. They cannot describe a
+-- SQL function, row-level security or a role grant, so those live here and are
+-- applied with Prisma's own `db execute`:
 --
--- Once appended, Prisma applies and tracks it like any other migration SQL.
+--     yarn db:objects
+--
+-- DO NOT DELETE THIS FILE. Nothing else defines match_chunks(), and without it
+-- retrieval cannot run: the API's only query is a call to this function.
+--
+-- Every statement below is safe to re-run: CREATE OR REPLACE for the function,
+-- an idempotent RLS enable, and the REVOKEs inside a role guard. So running
+-- `yarn db:objects` as often as you like just re-asserts what is in this file,
+-- which is why it can be applied separately from the schema migrations.
+--
+-- Prerequisite: the `vector` extension. Already enabled on Supabase; elsewhere
+-- it is `CREATE EXTENSION IF NOT EXISTS vector;` once per database. It is
+-- deliberately not managed by the Prisma schema — see prisma/schema/schema.prisma.
 -- ─────────────────────────────────────────────────────────────────────────────
 
 -- match_chunks: cosine similarity lookup.
@@ -60,9 +71,9 @@ $$;
 -- the ingest CLI connect as the table owner, which bypasses RLS.
 ALTER TABLE public.chunks ENABLE ROW LEVEL SECURITY;
 
--- Guarded so this migration also runs against a plain Postgres instance, where
--- Supabase's `anon` and `authenticated` roles do not exist and an unguarded
--- REVOKE would abort the whole migration.
+-- Guarded so this also runs against a plain Postgres instance, where Supabase's
+-- `anon` and `authenticated` roles do not exist and an unguarded REVOKE would
+-- abort the whole script.
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
