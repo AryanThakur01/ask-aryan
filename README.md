@@ -12,7 +12,7 @@
 
 A NestJS service that indexes the markdown files in [`knowledge/`](knowledge) into Postgres as embeddings, then retrieves the closest chunks to a visitor's question so an LLM can answer from them and nothing else. A similarity threshold means an off-topic question retrieves nothing, and the API refuses rather than inventing an answer. The chat widget lives in the separate `personal-portfolio` repo and calls this API.
 
-> **Current state: day 1 is shipped, the chat endpoint is not.** Scaffolding, the knowledge base, the pgvector schema, the chunker, the Gemini embedding client, the chunk store and the `ingest` CLI all work. `GET /api/v1/health` is the only HTTP endpoint today. `POST /api/v1/chat`, answer streaming, the grounding prompt, source chips, per-session limits and the widget are planned. See the [API reference](docs/api.md#planned).
+> **Current state: the API is complete.** `GET /api/v1/health` and `POST /api/v1/chat` both work, on top of the knowledge base, the pgvector schema, the `ingest` CLI and the grounding prompt. What remains is the portfolio chat widget, which lives in the separate `personal-portfolio` repo. See the [API reference](docs/api.md).
 
 Built with **NestJS 11**, **Prisma 7** on **Supabase Postgres + pgvector**, **Gemini** (`gemini-embedding-001` at 768 dimensions), and deployed as a single **AWS Lambda** behind a Function URL.
 
@@ -41,7 +41,7 @@ The API is then available at `http://localhost:3001/api/v1/health`.
 | --- | --- |
 | [Setup](docs/setup.md) | Prerequisites, Supabase and Gemini, environment variables, ingest |
 | [Usage](docs/usage.md) | Day-to-day operation: changing facts, reading a dry run, command reference, debugging a wrong answer |
-| [API Reference](docs/api.md) | The health endpoint, and the planned chat endpoint |
+| [API Reference](docs/api.md) | The health and chat endpoints |
 | [Architecture](docs/architecture.md) | How retrieval works, design decisions |
 | [Deployment](docs/deployment.md) | CI/CD pipeline and how prod is shipped |
 
