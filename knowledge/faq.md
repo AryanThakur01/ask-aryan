@@ -50,12 +50,19 @@ so a running system can be inspected rather than guessed at.
 
 ## How do I get in touch?
 
-Email aryan197297@gmail.com, or see the links in `services-and-rates.md`.
+Email aryan197297@gmail.com with a short description of the work, the
+engagement model you have in mind, and your rough timeline. His base rate is
+USD 20 per hour, and rates vary by engagement model.
 
 ## Can he start soon?
 
-See `availability.md` — it carries the current answer.
+Yes. Aryan is available now and can start immediately. He has left his previous
+role, so there is no notice period to work through, and he can commit up to 40
+hours a week.
 
 ## What is he not the right person for?
 
-See `services-and-rates.md`.
+Standalone visual design and branding — he builds interfaces from a design but
+does not produce the design itself. Native iOS or Android work in Swift or
+Kotlin, since his mobile work is React Native. WordPress, Wix and similar
+site-builder platforms. And anything outside software engineering.
