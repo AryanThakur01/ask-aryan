@@ -125,7 +125,7 @@ For the same reason a chunk `id` is not stable across ingests and nothing should
 
 ## Database access and security
 
-Supabase automatically exposes `public` tables and functions over PostgREST using the anon key. Nothing here should be reachable that way. [`prisma/sql/objects.sql`](../app/prisma/sql/objects.sql), applied by `yarn db:objects`, adds the following (see [Prisma and pgvector](#prisma-and-pgvector)):
+Supabase automatically exposes `public` tables and functions over PostgREST using the anon key. Nothing here should be reachable that way. The `match_chunks_and_rls` migration adds the following (see [Prisma and pgvector](#prisma-and-pgvector)):
 
 | Statement | Effect |
 | --- | --- |
@@ -167,11 +167,11 @@ Prisma owns the schema and the migrations, so the table's shape is declared once
 | --- | --- |
 | Why is `embedding` `Unsupported("vector(768)")`? | Prisma has no native pgvector type. `Unsupported` still makes Prisma create and migrate the column, and the `vector` extension is declared in the datasource, but the generated client cannot read or write it |
 | So how is it read and written? | Through `$queryRaw` and `$executeRaw` in [`ChunkStore`](../app/src/db/chunk.store.ts): `match` calls `match_chunks`, and `replaceSource` runs `deleteMany` and one raw `INSERT` inside `$transaction`. Everything else on `Chunk`, such as `countBySource` with `groupBy`, uses the normal client |
-| Why are `match_chunks`, RLS and the REVOKEs applied separately? | The schema language cannot express a SQL function, row-level security or role privileges. They live in [`prisma/sql/objects.sql`](../app/prisma/sql/objects.sql) and are applied with Prisma's own `db execute` via `yarn db:objects`, so a schema change and a function change stay separate and no migration is ever edited by hand. The file is idempotent, so re-running it is safe |
+| How do `match_chunks`, RLS and the REVOKEs get created? | The schema language cannot express a SQL function, row-level security or role privileges, so they are written as plain SQL in their own migration (`match_chunks_and_rls`). This is Prisma's documented `--create-only` case. Prisma applies and tracks it like any other migration, so `yarn db:migrate` sets a database up completely and a reset cannot silently lose the search function |
 | Why a driver adapter? | `@prisma/adapter-pg` hands Prisma a `pg` pool that [`prisma.ts`](../app/src/db/prisma.ts) configures. The pool is what needs tuning for Lambda (size, idle timeout, TLS), and the adapter is the only place to tune it. See [Connection pooling on Lambda](#connection-pooling-on-lambda) |
 | Why `DIRECT_URL`? | `prisma migrate` takes advisory locks and runs DDL, which the transaction pooler cannot carry. The CLI therefore prefers `DIRECT_URL` and falls back to `DATABASE_URL`; the running app only ever uses `DATABASE_URL` |
 
-Because the SQL in `prisma/sql/objects.sql` is not derived from the schema, Prisma will not notice if it drifts from the model, so a change to the `chunks` columns or to the vector width still needs the matching edit to `match_chunks` in that file. The risk is contained: every statement is re-runnable, so `yarn db:objects` brings the live function back in line with the file whenever it is run.
+Because that SQL is not derived from the schema, Prisma will not notice if it drifts from the model: changing the `chunks` columns or the vector width still needs a matching change to `match_chunks`. That change is a new migration carrying another `CREATE OR REPLACE FUNCTION`, which is how a SQL function is versioned anywhere. Never edit a migration that has already been applied, because Prisma checksums them.
 
 ---
 
@@ -211,7 +211,7 @@ app/src/
 └── scripts/                # ingest and calibrate CLIs, plus the shared CLI env loader
 app/prisma/
 ├── schema/                 # schema.prisma (generator, datasource), chunks.prisma (Chunk model)
-└── migrations/             # Committed. Written by `yarn db:migrate:dev` and `yarn db:objects`; applied by `yarn db:migrate`
+└── migrations/             # Committed. Written by `yarn db:migrate:dev`; applied by `yarn db:migrate`
 app/prisma.config.ts        # Schema and migration paths, datasource URL for the Prisma CLI
 knowledge/                  # The markdown source of truth
 ```
