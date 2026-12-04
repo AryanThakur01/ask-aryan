@@ -62,25 +62,24 @@ Set `DATABASE_URL` and `GEMINI_API_KEY`. Everything else has a default or is opt
 
 ### 7. Run the migration
 
-No migration is committed. Prisma authors migrations itself, on your machine, against a live database, so `app/prisma/migrations/` only appears once you generate one. The first run is three steps, from `app/`:
+`app/prisma/migrations/` is committed, and the migration in it has already been applied to the live Supabase database. On a fresh clone, setting up the schema is one command, from `app/`:
 
 ```bash
-yarn migrate:dev --create-only --name init                        # 1. Prisma writes the migration from the schema, without applying it
-cat prisma/manual/match_chunks.sql >> prisma/migrations/*_init/migration.sql   # 2. append the SQL the schema cannot express
-yarn migrate                                                      # 3. apply it
+yarn db:migrate              # apply the committed migrations
+yarn ingest               # then embed knowledge/ (step 8)
 ```
 
-Step 1 needs a reachable database, because Prisma compares the schema against one. Step 2 exists because `match_chunks()`, `ENABLE ROW LEVEL SECURITY` and the `REVOKE`s have no equivalent in the Prisma schema language, so they are kept in [`app/prisma/manual/match_chunks.sql`](../app/prisma/manual/match_chunks.sql) and appended to the generated migration. See [`app/prisma/manual/README.md`](../app/prisma/manual/README.md) for the detail. The result creates the `chunks` table, the `match_chunks` function and the row-level-security lockdown.
-
-Later schema changes are just `yarn migrate:dev --name <what-changed>`; the manual file is not involved again unless the function itself changes. To check state at any point:
+This creates the `chunks` table, the `match_chunks` function and the row-level-security lockdown. To check state at any point:
 
 ```bash
-yarn migrate:status       # prisma migrate status: list applied / pending
+npx prisma migrate status       # prisma migrate status: list applied / pending
 ```
 
-Prisma records what it has applied in its own `_prisma_migrations` table, so re-running `yarn migrate` is harmless: it skips migrations already applied. Note that the SQL itself is not re-runnable on its own, because Prisma's generated `CREATE TABLE` carries no `IF NOT EXISTS` — applying a migration file by hand twice fails with `42P07`. Let the ledger decide, rather than running the file directly.
+Migrations hold schema only. `match_chunks()`, the row-level security enable and the `anon`/`authenticated` REVOKEs cannot be expressed in the Prisma schema language, so they live in [`app/prisma/sql/objects.sql`](../app/prisma/sql/objects.sql) and are applied separately with `yarn db:objects`. That file is idempotent, so it is safe to re-run. Never edit a migration that has already been applied: Prisma checksums them, and an edit makes `prisma migrate status` report a mismatch. See [Changing the schema or the SQL function](usage.md#changing-the-schema-or-the-sql-function).
 
-`yarn migrate` reads `DIRECT_URL` if it is set and falls back to `DATABASE_URL` (see [`prisma.config.ts`](../app/prisma.config.ts)). If `DATABASE_URL` is the transaction pooler, set `DIRECT_URL` as well; see [Environment variables](#environment-variables).
+Prisma records what it has applied in its own `_prisma_migrations` table, so re-running `yarn db:migrate` is harmless: it skips migrations already applied. Note that the SQL itself is not re-runnable on its own, because Prisma's generated `CREATE TABLE` carries no `IF NOT EXISTS` — applying a migration file by hand twice fails with `42P07`. Let the ledger decide, rather than running the file directly.
+
+`yarn db:migrate` reads `DIRECT_URL` if it is set and falls back to `DATABASE_URL` (see [`prisma.config.ts`](../app/prisma.config.ts)). If `DATABASE_URL` is the transaction pooler, set `DIRECT_URL` as well; see [Environment variables](#environment-variables).
 
 ### 8. Ingest the knowledge base
 
@@ -142,20 +141,14 @@ By default ingest **refuses** any file containing a `TODO(aryan)` marker, becaus
 
 | Command | Description |
 | --- | --- |
-| `yarn start` | Start the server |
 | `yarn start:dev` | Start in watch mode |
-| `yarn start:debug` | Start in watch + debug mode |
-| `yarn start:prod` | Run the compiled build (`dist/main`) |
 | `yarn build` | Compile with the Nest CLI to `dist/` |
 | `yarn lint` | Lint and auto-fix with ESLint |
-| `yarn format` | Format `src` and `test` with Prettier |
 | `yarn test` | Run the Jest unit tests |
-| `yarn test:watch` | Jest in watch mode |
-| `yarn test:cov` | Jest with coverage |
-| `yarn migrate` | Apply pending Prisma migrations (`prisma migrate deploy`) |
-| `yarn migrate:dev` | Create and apply a migration from schema changes (`prisma migrate dev`) |
-| `yarn migrate:status` | List applied and pending migrations (`prisma migrate status`) |
-| `yarn prisma:generate` | Regenerate the Prisma Client (`prisma generate`) |
+| `yarn db:migrate` | Apply pending Prisma migrations (`prisma migrate deploy`) |
+| `yarn db:migrate:dev --name <name>` | Create a migration from schema changes and apply it. Development only |
+| `yarn db:objects` | Apply `prisma/sql/objects.sql`: `match_chunks()`, row-level security and the REVOKEs. Safe to re-run |
+| `npx prisma migrate status` | List applied and pending migrations (`prisma migrate status`) |
 | `yarn ingest` | Chunk, embed and store `knowledge/` |
 | `yarn calibrate` | Measure `RETRIEVAL_MIN_SIMILARITY` against the question sets |
 
@@ -173,11 +166,15 @@ By default ingest **refuses** any file containing a `TODO(aryan)` marker, becaus
 
 **`prisma` commands fail with `Error in Schema engine` / `required arguments were not provided`** — neither `DIRECT_URL` nor `DATABASE_URL` is set to a non-empty value. `.env.example` ships `DIRECT_URL=` empty, which is fine as long as `DATABASE_URL` is filled in.
 
+**`yarn db:migrate` prints `No migration found in prisma/migrations` and exits 0** — there is no migration on disk to apply. `migrate` applies migrations and never creates them. Create one with `yarn db:migrate:dev --name <name>` or `yarn db:objects`, then run `yarn db:migrate`.
+
+**`prisma migrate dev` fails on Supabase with a shadow-database permission error** — `migrate dev` needs a shadow database and Supabase does not grant permission to create one. Do not run it directly. `yarn db:migrate:dev` diffs against the live database instead and needs no shadow database.
+
 **Connection hangs or refuses** — check `sslmode=require` is on the URL and that the password was substituted for `[YOUR-PASSWORD]`.
 
 **`/health` returns `503`** — the app is up but cannot reach Postgres. Check `DATABASE_URL`.
 
-**`@prisma/client did not initialize yet`** — the generated client is missing, usually after `node_modules` was rewritten. Run `yarn prisma:generate`.
+**`@prisma/client did not initialize yet`** — the generated client is missing, usually after `node_modules` was rewritten. Run `npx prisma generate`; `yarn install` also regenerates the client through `postinstall`.
 
 **Port already in use**
 
