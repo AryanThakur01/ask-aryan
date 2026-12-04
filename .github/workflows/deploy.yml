@@ -1,0 +1,82 @@
+name: Deploy Ask Aryan
+
+on:
+  push:
+    branches: [prod]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-ask-aryan-prod
+  cancel-in-progress: true
+
+env:
+  AWS_REGION: ap-south-1
+  # OIDC role scoped to this repo — no long-lived AWS keys are stored anywhere.
+  ROLE_ARN: arn:aws:iam::980989823308:role/github-deploy-portfolio
+  FUNCTION_NAME: ask-aryan-api
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: app
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        # 24 because @codegenie/serverless-express v5 requires it, and it must
+        # match the Lambda runtime so native deps resolve the same way.
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: yarn
+          cache-dependency-path: app/yarn.lock
+
+      - name: Install dependencies
+        # postinstall runs `prisma generate`, so the client exists for the build.
+        run: yarn install --frozen-lockfile
+
+      - name: Lint
+        run: yarn lint
+
+      - name: Test
+        run: yarn test
+
+      - name: Build
+        run: yarn build # outputs to app/dist
+
+      - name: Prune to production deps
+        run: yarn install --production --frozen-lockfile --ignore-scripts
+
+      - name: Regenerate Prisma Client
+        # --ignore-scripts above skipped postinstall, and pruning rewrote
+        # node_modules — so the generated client has to be put back, or the
+        # Lambda cold-starts into "@prisma/client did not initialize yet".
+        # `npx prisma` reaches the CLI even though it is a devDependency.
+        run: npx --yes prisma@7.10.1 generate
+
+      - name: Configure AWS credentials (OIDC)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ env.ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Zip dist and node_modules
+        run: zip -qr dist.zip dist node_modules
+
+      - name: Push to function
+        # Only code ships here. DATABASE_URL and GEMINI_API_KEY are set on the
+        # function's own configuration, so a secret is never in the artefact.
+        run: |
+          aws lambda update-function-code \
+            --function-name ${{ env.FUNCTION_NAME }} \
+            --zip-file fileb://dist.zip \
+            --region ${{ env.AWS_REGION }}
