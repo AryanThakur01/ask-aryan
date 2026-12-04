@@ -1,0 +1,14 @@
+/// The original markdown of each knowledge file, exactly as ingested.
+///
+/// `knowledge/` is kept out of git on purpose, so this table is where the
+/// source files are stored. Chunks cannot stand in for them: they overlap and
+/// carry heading prefixes, so the original file cannot be rebuilt from them.
+/// `yarn knowledge:export` writes these rows back out as files.
+model Document {
+  /// File basename without extension, matching `Chunk.source`.
+  source    String   @id
+  content   String
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("documents")
+}
