@@ -2,7 +2,7 @@
 
 How Ask Aryan is put together and why.
 
-> **Built vs planned.** The ingest path and the retrieval primitives (embedding client, chunk store, `match_chunks`) are built. The chat endpoint that wires retrieval to an answer model is not. Planned parts are marked as such.
+> **Built vs planned.** The ingest path and the retrieval primitives (embedding client, chunk store, `match_chunks`) are built. The chat endpoint that wires retrieval to an answer model is built too. Only the portfolio chat widget, which lives in a separate repo, is still planned.
 
 ---
 
@@ -17,11 +17,11 @@ flowchart TD
 
     Ingest -->|"replace chunks per source, one transaction"| DB
 
-    Widget(["Portfolio chat widget (planned)"]) -->|"POST /api/v1/chat (planned)"| Lambda
+    Widget(["Portfolio chat widget (planned)"]) -->|"POST /api/v1/chat"| Lambda
 
     subgraph Lambda["AWS Lambda behind a Function URL (NestJS)"]
         Health["GET /api/v1/health"]
-        Chat["Chat endpoint (planned)"]
+        Chat["Chat endpoint"]
         Chat -->|"embed question (RETRIEVAL_QUERY)"| GeminiClient[GeminiClient]
         Chat -->|"match_chunks"| Store[ChunkStore]
     end
@@ -29,11 +29,11 @@ flowchart TD
     GeminiClient --> GeminiE[["Gemini gemini-embedding-001, 768 dims"]]
     Store --> DB[("Supabase Postgres + pgvector")]
     Health -->|"SELECT 1"| DB
-    Chat -.->|"grounded prompt (planned)"| GeminiC[["Gemini Flash-Lite"]]
+    Chat -->|"grounded prompt"| GeminiC[["Gemini Flash-Lite"]]
 ```
 
 - **Indexing** happens on a developer machine. `yarn ingest` chunks each markdown file, embeds the chunks, and replaces that file's rows in Postgres.
-- **Querying** happens in the Lambda. A question is embedded, the closest chunks above the similarity threshold are fetched with `match_chunks`, and (planned) they are passed to a Gemini Flash-Lite model with a grounding prompt.
+- **Querying** happens in the Lambda. A question is embedded, the closest chunks above the similarity threshold are fetched with `match_chunks`, and they are passed to a Gemini Flash-Lite model with a grounding prompt.
 - **Refusal** falls out of retrieval: if no chunk clears the threshold, there is nothing to ground an answer in.
 - The browser never talks to the database or to Gemini. It only talks to the API.
 
@@ -183,7 +183,7 @@ Because that SQL is not derived from the schema, Prisma will not notice if it dr
 | Validation | Zod | Single source of truth for config schemas (and, later, request schemas), inferred TS types |
 | Vector store | Supabase Postgres + pgvector | Free tier, plain SQL, and exact search is enough at this size |
 | Embeddings | `gemini-embedding-001`, 768 dims | Free tier; 768 keeps rows small, at the cost of manual normalisation |
-| Answer model | Gemini Flash-Lite (planned) | Free tier; configured by `GEMINI_CHAT_MODEL` |
+| Answer model | Gemini Flash-Lite | Free tier; configured by `GEMINI_CHAT_MODEL` |
 | Gemini access | Plain `fetch` REST client, no SDK | Framework-free, so Nest and the CLI share one implementation |
 | Schema and migrations | Prisma 7 | One schema file and tracked migrations instead of a hand-rolled runner; see [Prisma and pgvector](#prisma-and-pgvector) |
 | Vector serialisation | `[1,2,3]` text literal, no `pgvector` package | Prisma cannot type the column, so a bound text parameter cast with `::vector` is the whole mechanism |

@@ -116,7 +116,7 @@ The app validates these at startup with Zod ([`config.schema.ts`](../app/src/com
 | `DIRECT_URL` | optional | Direct Postgres connection string, used **only** by `prisma migrate`. Migrations take advisory locks and run DDL, which Supabase's transaction pooler cannot carry, so set it when `DATABASE_URL` points at that pooler. Unset, `prisma migrate` falls back to `DATABASE_URL` |
 | `GEMINI_API_KEY` | **required** | Google AI Studio API key |
 | `GEMINI_EMBEDDING_MODEL` | default `gemini-embedding-001` | Model used to embed chunks and questions |
-| `GEMINI_CHAT_MODEL` | default `gemini-2.5-flash-lite` | Answer model. Any free Gemini Flash or Flash-Lite model. Read by the config, but not yet called (see [API](api.md#planned)) |
+| `GEMINI_CHAT_MODEL` | default `gemini-2.5-flash-lite` | Answer model. Any free Gemini Flash or Flash-Lite model. Used by `POST /api/v1/chat` (see [API](api.md)) |
 | `EMBEDDING_DIMENSIONS` | default `768` | Vector width. Must equal `vector(768)` in the migration and in `match_chunks`; changing it needs a new migration and a re-ingest |
 | `RETRIEVAL_TOP_K` | default `5` | Chunks retrieved per question. Integer, max `20` |
 | `RETRIEVAL_MIN_SIMILARITY` | default `0.6` | Cosine-similarity floor in `[0, 1]`. Below it, nothing is retrieved and the API refuses to answer. Measured with `yarn calibrate` — see [architecture](architecture.md#calibrating-the-threshold) before changing it |
