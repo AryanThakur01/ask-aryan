@@ -1,38 +1,57 @@
 # Services and rates
 
-> TODO(aryan): every `TODO(aryan)` below is a fact only you know. Fill them in
-> before ingesting — `npm run ingest` refuses to index a file that still
-> contains a TODO marker. Do not guess; an invented rate is worse than no rate.
+## What Aryan takes on
 
-## What I take on
-
-- Backend and API work in Node.js, NestJS and Express — REST APIs, auth,
-  integrations, data modelling.
-- Full stack features in React, Next.js and TypeScript.
-- AWS architecture and serverless work: Lambda, SQS, DynamoDB, S3, CloudFront.
-- Infrastructure as code with Terraform, plus CI/CD pipelines in GitHub Actions.
-- Queue-driven and event-driven systems: fan-out, retries, idempotency,
+- Backend and API development in Node.js, NestJS and Express: REST APIs,
+  authentication, third-party integrations and data modelling.
+- Full stack feature work in React, Next.js and TypeScript.
+- React Native mobile development for iOS and Android.
+- AWS architecture and serverless work: Lambda, SQS, DynamoDB, S3, CloudFront,
+  RDS, ECS.
+- Infrastructure as code with Terraform, and CI/CD pipelines in GitHub Actions.
+- Queue-driven and event-driven systems: fan-out, retries, idempotency and
   dead-letter handling.
-- PostgreSQL schema design, SQL functions and triggers.
+- PostgreSQL and MongoDB schema design, SQL functions and triggers.
+- Real-time features: WebSockets, Socket.IO, chat and live presence.
+- Payment and messaging integrations: Stripe, Airwallex, Twilio, SendGrid,
+  Firebase, Stream Chat.
+- AI and LLM features: retrieval-augmented generation, vector search, and MCP
+  servers for AI agents.
+- Technical planning and architecture: breaking a product idea into a system
+  design, a schema and a delivery plan.
+- Observability work: structured logging, metrics, alarms and alerting.
 
-## What I do not take on
+## What Aryan does not take on
 
-- TODO(aryan): e.g. pure design/branding work, mobile-native apps, WordPress —
-  list what you turn down so the bot can say no cleanly.
+- Visual design and branding as standalone work. He builds interfaces from a
+  design, but does not produce the design itself.
+- Native iOS or Android development in Swift or Kotlin. Mobile work is React
+  Native.
+- WordPress, Wix and similar site-builder platforms.
+- Anything outside software engineering, such as writing, tutoring or
+  translation.
 
 ## Engagement models
 
-- TODO(aryan): hourly, fixed-scope project, or retainer — which do you offer?
-- TODO(aryan): typical minimum engagement size, if any.
+Flexible. In order of preference:
+
+1. **Full-time** — the preferred arrangement.
+2. **Retainer** — ongoing monthly capacity.
+3. **Contract or fixed-scope project** — a defined piece of work.
+
+There is no fixed minimum engagement size. Small, well-defined pieces of work
+are worth asking about.
 
 ## Rates
 
-- TODO(aryan): hourly rate (and the currency).
-- TODO(aryan): typical project range for a small / medium piece of work.
-- TODO(aryan): whether rates differ by engagement model.
+The base rate is **USD 20 per hour**.
 
-## How to start
+Rates vary by engagement model: a longer or full-time commitment is priced
+differently from short hourly work, and a retainer differently again. For a
+fixed-scope project, Aryan quotes against the scope rather than quoting from a
+rate card, so the way to get a number is to describe the work.
 
-- TODO(aryan): your Upwork profile URL.
-- TODO(aryan): your Fiverr profile URL.
-- Email: aryan197297@gmail.com
+## How to start a conversation
+
+Email aryan197297@gmail.com with a short description of the work, the
+engagement model you have in mind, and your rough timeline.

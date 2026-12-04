@@ -1,24 +1,29 @@
 # Availability
 
-> TODO(aryan): this file goes stale faster than any other. Update it and
-> re-run `npm run ingest` whenever your capacity changes.
+## Current status
+
+Aryan Thakur is available for new work now, and can start immediately. He is
+not currently employed: he has left his Software Engineer role at Blinker
+Technology, so there is no notice period to work through.
+
+- Capacity: up to 40 hours a week, so a full-time commitment is realistic.
+- Earliest start: immediately.
+- Looking for: full-time work by preference, but contract and retainer
+  arrangements work too.
 
 ## Location and hours
 
 - Based in Dehradun, India.
 - Timezone IST (UTC+5:30).
-- Remote-first; has worked remotely with teams in Hong Kong and Delhi.
+- Remote-first, and has worked remotely with teams in Hong Kong and Delhi.
 
-## Current status
+## Timezone overlap
 
-- TODO(aryan): are you open to new work right now? (yes / no / from <date>)
-- TODO(aryan): hours per week you can commit.
-- TODO(aryan): overlap you can offer with US and European timezones.
-- TODO(aryan): notice period or earliest start date.
+Flexible, and set by what the team needs rather than by a fixed window. Aryan
+has worked remotely with a Hong Kong team (IST+2:30) and can shift hours to
+overlap with US or European working days.
 
-## Employment
+## How to start a conversation
 
-- Currently employed full time as a Software Engineer at Blinker Technology
-  (Hong Kong, remote) since June 2024.
-- TODO(aryan): what this means for freelance capacity — evenings/weekends only,
-  part-time contracts, or open to full-time offers?
+Email aryan197297@gmail.com. Aryan prefers full-time work but takes contract
+and retainer arrangements too, at a base rate of USD 20 per hour.
