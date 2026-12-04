@@ -106,7 +106,6 @@ Run every command from `app/`.
 | `yarn calibrate` | Measure `RETRIEVAL_MIN_SIMILARITY` against the question sets | `GEMINI_API_KEY` only |
 | `yarn db:migrate` | Apply pending migrations (`prisma migrate deploy`) | a direct database connection |
 | `yarn db:migrate:dev --name <name>` | Create a migration from schema changes and apply it. Development only; omit `--name` and Prisma prompts for one | a direct database connection |
-| `yarn db:objects` | Apply `prisma/sql/objects.sql`: `match_chunks()`, row-level security and the REVOKEs. Safe to re-run | a database connection |
 | `npx prisma migrate status` | List applied and pending migrations | a direct database connection |
 
 "Database + key" means `DATABASE_URL` and `GEMINI_API_KEY` in `app/.env`. "A direct database connection" means `DIRECT_URL`, or `DATABASE_URL` if it is not the transaction pooler; see [Setup](setup.md#environment-variables).
@@ -130,9 +129,9 @@ A schema change and a change to the search function are different changes, so ea
 | Change | Steps |
 | --- | --- |
 | Schema (tables, columns, indexes) | Edit `prisma/schema/`, run `yarn db:migrate:dev --name <name>`, review the file, run `yarn db:migrate` |
-| `match_chunks()`, row-level security or the REVOKEs | Edit `prisma/sql/objects.sql`, run `yarn db:objects` |
+| `match_chunks()`, row-level security or the REVOKEs | `yarn db:migrate:dev --create-only --name <what>`, write the SQL into the new migration, then `yarn db:migrate` |
 
-`yarn db:migrate:dev` is `prisma migrate dev`: it diffs the schema, writes the migration, applies it and regenerates the client. Everything in `prisma/sql/objects.sql` is written to be re-runnable (`CREATE OR REPLACE`, an idempotent RLS enable, guarded REVOKEs), so running `yarn db:objects` as often as you like is safe: each run re-asserts the current definitions. Never edit a migration that has already been applied, because Prisma checksums them and `prisma migrate status` would report a mismatch.
+`yarn db:migrate:dev` is `prisma migrate dev`: it diffs the schema, writes the migration, applies it and regenerates the client. SQL that the schema cannot express goes in a migration of its own, written with `--create-only` so Prisma leaves it empty for you to fill. Use `CREATE OR REPLACE FUNCTION` there, so re-applying is harmless. Never edit a migration that has already been applied, because Prisma checksums them and `prisma migrate status` would report a mismatch.
 
 ---
 
