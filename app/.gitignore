@@ -54,8 +54,3 @@ pids
 
 # Diagnostic reports (https://nodejs.org/api/report.html)
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
-
-# Prisma authors migrations on the developer's machine, against a live database.
-# They are intentionally not committed; prisma/manual/ holds the SQL the schema
-# language cannot express. See prisma/manual/README.md.
-/prisma/migrations/
