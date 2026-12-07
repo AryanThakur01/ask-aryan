@@ -30,6 +30,12 @@ export const ON_TOPIC_QUESTIONS = [
   'What did he do before his current job?',
   'Does he do infrastructure as code?',
   'How do I contact him?',
+  'How much does it cost to build a chatbot for my business?',
+  'What is included in the MVP Growth package?',
+  'Can he automate my workflows with n8n or Zapier?',
+  'What are his payment terms?',
+  'Who owns the code after the project?',
+  'How long does a cloud deployment take?',
 ];
 
 /**
